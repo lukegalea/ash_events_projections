@@ -167,7 +167,7 @@ defmodule AshEvents.Projections.MixProject do
 
   defp deps do
     [
-      {:ash, ash_version("~> 3.5")},
+      {:ash, ash_version("~> 3.39")},
       {:ash_postgres, "~> 2.0"},
       {:ash_events, "~> 0.6"},
       {:phoenix_pubsub, "~> 2.1"},
