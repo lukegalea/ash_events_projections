@@ -28,7 +28,7 @@ Reference for every mix task and runtime helper in the operations toolkit.
 | Module | Purpose |
 |--------|---------|
 | `AshEvents.Projections.Server.flush/1` | Synchronously drain the named projector. Tests call this after creating events. |
-| `AshEvents.Projections.Server.notify/1` | Non-blocking signal to the named projector that new events are available. Used internally by the PubSub listener. |
+| `AshEvents.Projections.Server.notify/1` | Non-blocking wake-up for the named projector that new events are available. Used internally by the PubSub listener. |
 | `AshEvents.Projections.Lag.snapshot/0` | List of `%{name:, status:, lag_events:, lag_seconds:, dlq_depth:, leader_node:}` maps. Suitable for `GET /health/projections` and graphs. |
 | `AshEvents.Projections.Rebuilder.rebuild!/1` | Programmatic rebuild — same code path as `mix ...rebuild`. |
 | `AshEvents.Projections.TimeTravel.state_at/3` | Compute a projector's state for a given grain key at an arbitrary point in time by replaying the relevant event slice. Useful for forensic debugging. |

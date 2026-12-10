@@ -5,12 +5,13 @@
 defmodule AshEvents.Projections.PubSubListener do
   @moduledoc """
   Subscribes to the Phoenix PubSub projection topic on each node and forwards
-  commit notifications to the appropriate `AshEvents.Projections.Server` processes.
+  wake-ups to the appropriate `AshEvents.Projections.Server` processes.
 
   One instance runs per node (started by `AshEvents.Projections.Supervisor`).
   When an event row is committed, `AshEvents.Projections.Events.Changes.NotifyProjectors`
+  has Ash send a notification, and `AshEvents.Projections.Events.Notifier`
   broadcasts `{:event_committed, event_log_module}` on the
-  the configured PubSub topic. Every node receives the
+  configured PubSub topic. Every node receives the
   broadcast; this process filters it to projectors that watch that event log
   and calls `Server.notify/1` for each, which wakes the global singleton Server
   wherever it is running in the cluster.
