@@ -98,9 +98,11 @@ config block and adds the supervisor for you.
 resources, so set them in `config/config.exs` (or an env file), not only in
 `config/runtime.exs`.
 
-Then add the commit signal to your event log resource. Projectors drain on
-boot, on this signal, on `Server.flush/1`, and after a rebuild, reset or
-bootstrap; there is no polling:
+Then add the wake-up to your event log resource. Projectors drain on
+boot, on this wake-up, on `Server.flush/1`, and after a rebuild, reset or
+bootstrap; there is no polling. The wake-up is sent after the outermost
+transaction commits, so it is safe when the event is created inside a larger
+transaction:
 
 ```elixir
 changes do

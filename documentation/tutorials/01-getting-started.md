@@ -71,9 +71,10 @@ end
 
 Start the supervisor **after** the repo and the PubSub server.
 
-Then signal projectors when an event commits, on your event log resource.
-Servers drain on boot, on this signal, on `Server.flush/1`, and after a
-rebuild, reset or bootstrap; there is no polling:
+Then wake projectors when an event commits, on your event log resource.
+Servers drain on boot, on this wake-up, on `Server.flush/1`, and after a
+rebuild, reset or bootstrap; there is no polling. The wake-up is sent after the
+outermost transaction commits:
 
 ```elixir
 changes do

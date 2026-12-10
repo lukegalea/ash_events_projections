@@ -41,10 +41,12 @@ writes the config block and adds the supervisor.
 ## The event log
 
 - Add `change AshEvents.Projections.Events.Changes.NotifyProjectors, on: [:create]`
-  to the event log resource. Servers drain on boot, on that signal, on
+  to the event log resource. Servers drain on boot, on that wake-up, on
   `Server.flush/1`, and after a rebuild, reset or bootstrap; there is no
   polling, so without it new events are not projected until one of those
-  happens.
+  happens. The wake-up is sent after the outermost transaction commits and
+  never on a rollback. Projections read the log; they are not signal
+  listeners. Do not write a projector to react to something.
 - The engine reads the event table with schemaless queries that select the
   configured partition column plus `id, user_id, occurred_at, metadata, data,
   resource, action, action_type`. The table must have a partition column —

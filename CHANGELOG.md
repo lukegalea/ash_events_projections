@@ -21,6 +21,7 @@ the API stabilizes.
 - Requires Elixir 1.20 or later.
 
 ### Fixed
+- The projector wake-up is now sent after the outermost transaction commits, including when the event is created inside a larger transaction. No configuration change.
 - A projector module without `__partition_column__/0` (one built by a wrapper macro that
   does not use `AshEvents.Projections.Projector`) reads `:practice_id` again instead of
   crashing the server, `Verify`, `Dlq` and `TimeTravel`.
