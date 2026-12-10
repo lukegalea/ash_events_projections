@@ -11,6 +11,7 @@ defmodule AshEvents.Projections.NotifyProjectorsTest do
   alias AshEvents.Projections.Config
   alias AshEvents.Projections.TestApp.Accounts.TrackedUser
   alias AshEvents.Projections.TestApp.Events.Event
+  alias AshEvents.Projections.TestRepo
 
   import AshEvents.Projections.TestApp.EventFactory
   import ExUnit.CaptureLog
@@ -137,7 +138,7 @@ defmodule AshEvents.Projections.NotifyProjectorsTest do
     log =
       capture_log(fn ->
         {:ok, _} =
-          AshEvents.Projections.TestRepo.transaction(fn ->
+          TestRepo.transaction(fn ->
             log_event!(action: :note_created)
           end)
       end)
