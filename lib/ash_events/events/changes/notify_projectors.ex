@@ -9,8 +9,22 @@ defmodule AshEvents.Projections.Events.Changes.NotifyProjectors do
   Registers an `after_action` hook on the Event resource changeset that hands
   Ash a notification for `AshEvents.Projections.Events.Notifier`. Ash holds the
   notification until the outermost transaction commits, including when the
-  event is created inside a larger transaction such as a tracked action's.
-  A rolled-back transaction sends nothing.
+  event is created inside a larger transaction that Ash opened, such as a
+  tracked action's or `Ash.transaction/3`. A rolled-back transaction sends
+  nothing.
+
+  Limits, all from how Ash holds notifications:
+
+    * Inside a plain `Repo.transaction/1` Ash drops the notification (and logs
+      "Missed notifications"). Open the outer transaction with
+      `Ash.transaction/3`.
+    * A bulk write to an event-tracked resource keeps per-record notifications
+      only with `notify?: true`.
+    * Needs `ash_events` 0.8.1 or later, which returns the event create's
+      notifications to the enclosing action.
+
+  A dropped wake-up is not retried; the projector catches up on the next one,
+  `Server.flush/1` or restart.
 
   The notifier broadcasts `{:event_committed, event_log_module}` to the
   `AshEvents.Projections.Config.pubsub()` topic configured by

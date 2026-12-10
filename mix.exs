@@ -170,7 +170,7 @@ defmodule AshEvents.Projections.MixProject do
     [
       {:ash, ash_version("~> 3.39")},
       {:ash_postgres, "~> 2.0"},
-      {:ash_events, "~> 0.6"},
+      {:ash_events, ">= 0.8.1 and < 1.0.0"},
       {:phoenix_pubsub, "~> 2.1"},
       {:spark, "~> 2.0"},
       {:telemetry, "~> 1.0"},

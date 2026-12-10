@@ -20,8 +20,11 @@ the API stabilizes.
 
 - Requires Elixir 1.20 or later.
 
+### Changed
+- Requires `ash_events` 0.8.1 or later (was 0.6), the first release that returns the event create's notifications to the enclosing action.
+
 ### Fixed
-- The projector wake-up is now sent after the outermost transaction commits, including when the event is created inside a larger transaction. No configuration change.
+- The projector wake-up is now sent after the outermost transaction commits, including when the event is created inside a larger transaction. No configuration change. It is held only inside a transaction Ash opened (use `Ash.transaction/3`, not `Repo.transaction/1`), and a bulk write to an event-tracked resource needs `notify?: true`.
 - A projector module without `__partition_column__/0` (one built by a wrapper macro that
   does not use `AshEvents.Projections.Projector`) reads `:practice_id` again instead of
   crashing the server, `Verify`, `Dlq` and `TimeTravel`.

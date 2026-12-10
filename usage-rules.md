@@ -45,7 +45,10 @@ writes the config block and adds the supervisor.
   `Server.flush/1`, and after a rebuild, reset or bootstrap; there is no
   polling, so without it new events are not projected until one of those
   happens. The wake-up is sent after the outermost transaction commits and
-  never on a rollback. Projections read the log; they are not signal
+  never on a rollback. It is held only inside a transaction Ash opened: open
+  an outer transaction with `Ash.transaction/3`, never `Repo.transaction/1`
+  (Ash drops the notification there), and pass `notify?: true` to a bulk write
+  on an event-tracked resource. It needs `ash_events` 0.8.1 or later. Projections read the log; they are not signal
   listeners. Do not write a projector to react to something.
 - The engine reads the event table with schemaless queries that select the
   configured partition column plus `id, user_id, occurred_at, metadata, data,

@@ -23,7 +23,7 @@ By the end you will have:
 # mix.exs
 def deps do
   [
-    {:ash_events, "~> 0.6"},
+    {:ash_events, ">= 0.8.1 and < 1.0.0"},
     {:ash_events_projections, "~> 0.1"}
   ]
 end
@@ -74,7 +74,9 @@ Start the supervisor **after** the repo and the PubSub server.
 Then wake projectors when an event commits, on your event log resource.
 Servers drain on boot, on this wake-up, on `Server.flush/1`, and after a
 rebuild, reset or bootstrap; there is no polling. The wake-up is sent after the
-outermost transaction commits:
+outermost transaction commits, when that transaction is one Ash opened (an
+action, or `Ash.transaction/3`; not a plain `Repo.transaction/1`). Bulk writes
+to a tracked resource need `notify?: true`. See the README for the limits:
 
 ```elixir
 changes do

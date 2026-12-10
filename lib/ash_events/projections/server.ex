@@ -5,7 +5,7 @@
 defmodule AshEvents.Projections.Server do
   @moduledoc """
   One GenServer per projector. Owns the drain loop — boot replay, live event
-  signals, and synchronous flush are all the same code path.
+  wake-ups, and synchronous flush are all the same code path.
 
   Registered globally via `:global` so only one process runs cluster-wide
   per projector name. In a multi-node cluster a second node starting the same
@@ -42,7 +42,7 @@ defmodule AshEvents.Projections.Server do
     )
   end
 
-  @doc "Signal the server that new events are available (non-blocking)."
+  @doc "Wake the server: new events are available (non-blocking)."
   def notify(projector_name) do
     case :global.whereis_name({__MODULE__, projector_name}) do
       :undefined -> :ok

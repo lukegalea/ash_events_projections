@@ -45,7 +45,10 @@ When an event is created, `NotifyProjectors` hands Ash a notification that Ash
 holds until the outermost transaction commits, then
 `AshEvents.Projections.Events.Notifier` sends
 `{:event_committed, event_log_module}` on the configured Phoenix.PubSub topic.
-A rolled-back transaction sends nothing. Every node's `PubSubListener` receives
+A rolled-back transaction sends nothing. Ash holds the notification only inside
+a transaction it opened (an action, or `Ash.transaction/3`); inside a plain
+`Repo.transaction/1` it drops it, and a bulk write to a tracked resource keeps
+it only with `notify?: true`. Every node's `PubSubListener` receives
 it, filters it down to the projectors that watch that event log, and calls the
 matching `Server.notify/1`, which asks the (cluster-wide-unique) Server to
 drain.
