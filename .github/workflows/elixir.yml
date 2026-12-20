@@ -10,8 +10,37 @@ on:
   pull_request:
 
 jobs:
+  # Push to main only: a push whose git tree a green run of this workflow already
+  # tested (usually the pull request it came from) skips the suites
+  # (lukegalea/ci-kit tree-dedupe). Every other event runs in full, so a pull
+  # request's required checks never skip.
+  route:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ github.event_name == 'push' && steps.dedupe.outputs.skip || 'false' }}
+      vouching-run: ${{ steps.dedupe.outputs.vouching-run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: dedupe
+        uses: lukegalea/ci-kit/tree-dedupe@v1
+        with:
+          jobs-required: |
+            Build docs
+            Iron laws judge
+            mix compile --warnings-as-errors (dev)
+            mix compile --warnings-as-errors (test)
+            mix deps.audit
+            mix hex.audit
+            Test (OTP 27.3.4 / Elixir 1.20.4)
+            Test (OTP 28.0 / Elixir 1.20.4)
+
   test:
     name: Test (OTP ${{ matrix.otp }} / Elixir ${{ matrix.elixir }})
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
 
     services:
@@ -74,6 +103,8 @@ jobs:
   # hit fails, and so does a baseline entry that no longer fires.
   iron-laws:
     name: Iron laws judge
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     env:
       MIX_ENV: dev
@@ -88,6 +119,8 @@ jobs:
 
   compile-warnings:
     name: mix compile --warnings-as-errors
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -107,6 +140,8 @@ jobs:
 
   docs:
     name: Build docs
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     env:
       MIX_ENV: dev
@@ -121,6 +156,8 @@ jobs:
 
   audit:
     name: mix deps.audit
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -137,6 +174,8 @@ jobs:
   # retirements and security advisories, so both gates run.
   hex-audit:
     name: mix hex.audit
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
