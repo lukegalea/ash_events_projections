@@ -185,3 +185,19 @@ jobs:
           elixir-version: "1.20.4"
       - run: mix deps.get
       - run: mix hex.audit
+
+  # One issue while this workflow is red on the default branch or a tag; the
+  # next green run closes it. Jobs skipped because the route deduped the tree
+  # count as green. Not a required check.
+  main-red:
+    name: main red issue
+    needs: [route, test, iron-laws, compile-warnings, docs, audit, hex-audit]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: lukegalea/ci-kit/main-red-issue@v1
+        with:
+          failed: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
