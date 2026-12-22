@@ -168,6 +168,8 @@ defmodule AshEvents.Projections.MixProject do
 
   defp deps do
     [
+      # Test-only: the static checks behind test/serial_files_guard_test.exs.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0", only: :test, runtime: false},
       {:ash, ash_version("~> 3.39")},
       {:ash_postgres, "~> 2.0"},
       {:ash_events, ">= 0.8.1 and < 1.0.0"},
