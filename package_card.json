@@ -60,6 +60,12 @@
       "evidence": "lib/mix/tasks/ash_events_projections.lag.ex"
     }
   ],
+  "journeys": [
+    {
+      "title": "See why a control is breached",
+      "page": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/journeys/en/see_why_a_control_is_breached.md"
+    }
+  ],
   "example": "test/ash_events/projections/server_test.exs",
   "limits": [
     "There is no polling, and a dropped wake-up is not retried. The projector catches up on the next one, a flush or a restart.",

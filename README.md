@@ -164,6 +164,8 @@ of your own. The [operations glossary](documentation/topics/operations-glossary.
 
 <!-- package-card:journeys:start -->
 
+- [See why a control is breached](https://github.com/lukegalea/ash_enterprise/blob/main/docs/journeys/en/see_why_a_control_is_breached.md)
+
 A worked example that CI runs: [`test/ash_events/projections/server_test.exs`](test/ash_events/projections/server_test.exs).
 
 <!-- package-card:journeys:end -->
