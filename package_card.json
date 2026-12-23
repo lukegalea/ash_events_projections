@@ -1,0 +1,71 @@
+{
+  "status": {
+    "stage": "early",
+    "note": "Pre-1.0 and git only. The DSL may change between minor versions."
+  },
+  "spectrum": {
+    "rung": "substrate",
+    "note": "It folds recorded events into tables that other layers read. It decides nothing."
+  },
+  "links": {
+    "domain_map": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/DOMAIN-MAP.md",
+    "spectrum": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/manifesto/08-models-observe-declarations-decide.md#the-spectrum"
+  },
+  "works_with": [
+    {
+      "package": "ash_events",
+      "enables": "The event log the projectors read, with a wake-up after the transaction commits.",
+      "evidence": "lib/ash_events/events/changes/notify_projectors.ex"
+    },
+    {
+      "package": "phoenix_pubsub",
+      "enables": "Wake-ups that reach the projector on whichever node owns it.",
+      "evidence": "lib/ash_events/projections/pubsub_listener.ex"
+    },
+    {
+      "package": "ash_compliance",
+      "enables": "Compliance findings projected from its event log.",
+      "evidence": "lib/ash_events/projections/projector.ex"
+    },
+    {
+      "package": "ash_discrete_business_events",
+      "enables": "The same projector DSL, checkpoints and dead letters over a business-event ledger.",
+      "evidence": "lib/ash_events/projections/projector.ex"
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "`use AshEvents.Projections.Projector`",
+      "kind": "projector: which events, what they change",
+      "evidence": "lib/ash_events/projections/projector.ex"
+    },
+    {
+      "name": "`ProjectionResource`, `AttachProjection`",
+      "kind": "resource extensions: a stats table, and reading it from another resource",
+      "evidence": "lib/ash_events/projections/projection_resource.ex"
+    },
+    {
+      "name": "`AshEvents.Projections.Supervisor`",
+      "kind": "one projector owner per cluster",
+      "evidence": "lib/ash_events/projections/supervisor.ex"
+    },
+    {
+      "name": "`AshEvents.Projections.TimeTravel`",
+      "kind": "what a projection would have said at an earlier point",
+      "evidence": "lib/ash_events/projections/time_travel.ex"
+    },
+    {
+      "name": "`mix ash_events_projections.*`",
+      "kind": "operations: lag, verify, gaps, rebuild, shadow, promote, dead letters",
+      "evidence": "lib/mix/tasks/ash_events_projections.lag.ex"
+    }
+  ],
+  "example": "test/ash_events/projections/server_test.exs",
+  "limits": [
+    "There is no polling, and a dropped wake-up is not retried. The projector catches up on the next one, a flush or a restart.",
+    "The event log table must have a `user_id` column and a partition column, `practice_id` unless a projector names another.",
+    "Your app owns the migrations for the projection tables and the engine's three tables.",
+    "Postgres only: the engine reads the event table directly and uses advisory locks.",
+    "`repo` and `table_prefix` are fixed at compile time."
+  ]
+}

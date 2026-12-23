@@ -10,10 +10,7 @@ defmodule AshEvents.Projections.MixProject do
   @source_url "https://github.com/lukegalea/ash_events_projections"
 
   @description """
-  Event-driven projections for AshEvents. Define declarative projectors that
-  asynchronously fold a centralized event log into pre-aggregated stats tables,
-  with checkpointing, dead-letter handling, blue/green rebuilds, gap detection,
-  and a full operations toolkit.
+  Keep stats tables up to date from an AshEvents log, with checkpoints, a dead-letter queue and rebuilds.
   """
 
   def project do
@@ -161,6 +158,7 @@ defmodule AshEvents.Projections.MixProject do
       "documentation/topics/architecture.md",
       "documentation/topics/projection-types.md",
       "documentation/topics/checkpointing-and-replay.md",
+      "documentation/topics/wake-ups.md",
       "documentation/topics/operations-glossary.md",
       "CHANGELOG.md"
     ]

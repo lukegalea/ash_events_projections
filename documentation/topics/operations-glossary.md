@@ -16,6 +16,8 @@ Reference for every mix task and runtime helper in the operations toolkit.
 | `mix ash_events_projections.bootstrap --projection=<name>` | Reset the checkpoint to 0 and drain synchronously, leaving stats rows in place. For a brand-new projector being deployed for the first time; use `rebuild` when stats rows already exist. |
 | `mix ash_events_projections.rebuild --projection=<name>` | Truncate the stats table and replay the entire event log. Use after fixing a projector's logic. |
 | `mix ash_events_projections.reset --projection=<name>` | Zero the projector's checkpoint without touching stats. Rarely needed — usually `rebuild` is what you want. |
+| `mix ash_events_projections.shadow --projection=<new>` | Fill a new projector's table beside the live one, without serving it. |
+| `mix ash_events_projections.promote --projection=<new> --live=<old>` | Compare the shadow with the live table and swap them; refused when they differ unless `--accept-differences`. `--rollback` restores the retired one. |
 | `mix ash_events_projections.verify [--projection=<name>]` | Audit projection rows against the event log by running the projector logic in dry-run mode. Reports drift. |
 | `mix ash_events_projections.gaps [--since-id=<n>]` | Detect missing `id` values in the event log (deletes, replication lag, manual surgery). |
 | `mix ash_events_projections.dlq inspect --projection=<name>` | List dead-letter events for a projector. |

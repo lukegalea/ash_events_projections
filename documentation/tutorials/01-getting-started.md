@@ -24,14 +24,14 @@ By the end you will have:
 def deps do
   [
     {:ash_events, ">= 0.8.1 and < 1.0.0"},
-    {:ash_events_projections, "~> 0.1"}
+    {:ash_events_projections, github: "lukegalea/ash_events_projections"}
   ]
 end
 ```
 
 Run `mix deps.get`, then either:
 
-  * `mix igniter.install ash_events_projections` (recommended — wires
+  * `mix ash_events_projections.install` if Igniter is in your app (wires
     config + supervisor for you), or
   * Wire it manually (steps below).
 
@@ -76,7 +76,8 @@ Servers drain on boot, on this wake-up, on `Server.flush/1`, and after a
 rebuild, reset or bootstrap; there is no polling. The wake-up is sent after the
 outermost transaction commits, when that transaction is one Ash opened (an
 action, or `Ash.transaction/3`; not a plain `Repo.transaction/1`). Bulk writes
-to a tracked resource need `notify?: true`. See the README for the limits:
+to a tracked resource need `notify?: true`. See [Wake-ups](../topics/wake-ups.md)
+for the limits:
 
 ```elixir
 changes do
@@ -90,6 +91,13 @@ projector with `partition_column: :tenant_ref` — so the event log resource
 needs that attribute (`AshEvents.Projections.Events.Changes.ExtractMetadataFields`
 can fill it from `metadata`). Handlers and grain functions receive the value
 as `event.practice_id` (or `event.tenant_ref` when configured).
+
+The engine also selects `user_id` from the log, so set
+`persist_actor_primary_key :user_id, MyApp.Accounts.User` in its `event_log`
+block. It keeps checkpoints, dead letters and a registry in three tables: list
+`AshEvents.Projections.Checkpoint`, `AshEvents.Projections.DeadLetter` and
+`AshEvents.Projections.Registry` in one of your domains, so `mix ash.codegen`
+writes their migration.
 
 ## 4. Define a projection target
 
@@ -166,6 +174,6 @@ prints and what the `Probe` emits as `:telemetry` events.
 
 ## Next steps
 
-  * [Attaching projections to resources](02-attaching-projections.html)
-  * [Blue/green projection deploys](03-blue-green-deploys.html)
-  * [Inspect the DLQ](inspect-the-dlq.html)
+  * [Attaching projections to resources](02-attaching-projections.md)
+  * [Blue/green projection deploys](03-blue-green-deploys.md)
+  * [Inspect the DLQ](../how-to/inspect-the-dlq.md)
