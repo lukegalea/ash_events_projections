@@ -35,7 +35,7 @@ compile-time config (`config/config.exs` or an env file), not only in
 `config/runtime.exs`.
 
 `AshEvents.Projections.Supervisor` must be added to the app's supervision tree,
-after the repo and the PubSub server. `mix igniter.install ash_events_projections`
+after the repo and the PubSub server. `mix ash_events_projections.install`
 writes the config block and adds the supervisor.
 
 ## The event log
