@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # Wake-ups
 
-Then add the wake-up to your event log resource. Projectors drain on
+The wake-up is a change on your event log resource. Projectors drain on
 boot, on this wake-up, on `Server.flush/1`, and after a rebuild, reset or
 bootstrap; there is no polling. The wake-up is sent after the outermost
 transaction commits, so it is safe when the event is created inside a larger
