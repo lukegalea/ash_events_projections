@@ -16,6 +16,8 @@ the API stabilizes.
 
 ## [Unreleased]
 
+- Lock ash 3.43.2 and mint 1.12.2 for this repository's own builds, past their published advisories. The
+  requirements in `mix.exs` are unchanged: a host takes the fixes in its own lock.
 - Require ash 3.39.1 and update ash_sql and yaml_elixir, clearing EEF-CVE-2026-126333, EEF-CVE-2026-135701, EEF-CVE-2026-137159, EEF-CVE-2026-140867 (ash), EEF-CVE-2026-128360 (ash_sql) and EEF-CVE-2026-140436 (yaml_elixir).
 
 - Requires Elixir 1.20 or later.
