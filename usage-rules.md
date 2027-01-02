@@ -60,6 +60,10 @@ writes the config block and adds the supervisor.
   under the configured column name (`event.practice_id` or
   `event.tenant_ref`).
 
+- A resource with the AshEvents extension logs every create, update and destroy unless told
+  otherwise. Add the `AshEvents.Projections.Events.RequireOptIn` extension so that a
+  missing `only_actions` is a compile error.
+
 ## Defining a projection target
 
 Use the `AshEvents.Projections.ProjectionResource` extension and declare the
@@ -139,8 +143,13 @@ Mix tasks:
 - `mix ash_events_projections.bootstrap --projection=<name>` — replay without truncate (rare)
 - `mix ash_events_projections.dlq inspect|replay|purge --projection=<name>`
   (`replay` takes `--event-ids=1,2`; `purge` takes `--hard-delete`)
+- `mix ash_events_projections.promote --projection=<new> --live=<old>` — put a
+  caught-up shadow in service (`--accept-differences`, and `--rollback` to undo)
 - `mix ash_events_projections.reset --projection=<name>` — clear checkpoint (dangerous)
 - `mix ash_events_projections.event_growth [--days=<n>]` — event-log size per day
+
+For a health endpoint, read `AshEvents.Projections.Lag.snapshot/0` (one map per
+projector: status, leader, lag, dead letters). Do not query the checkpoints.
 
 `AshEvents.Projections.TimeTravel.state_at(projector, grain_key, timestamp)`
 replays one grain's events up to a timestamp. It costs O(events) and is for
